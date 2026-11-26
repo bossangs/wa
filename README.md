@@ -15,7 +15,40 @@
   1. 摄像头实时扫码（CameraX + ZXing），自动解析 `otpauth://totp/...` 的 label、issuer、secret、digits、period（以及 SHA256/SHA512）；
   2. 从相册选择二维码图片识别；
   3. 手动输入名称、发行方（可选）和 Base32 密钥。
-- 数据用 SharedPreferences 本地保存，不上传网络。
+- 数据用 SharedPreferences 本地保存。
+
+### 云同步（Cloudflare Worker `vv-auth-sync`）
+
+顶部栏 **云同步** 按钮，弹窗里填「同步地址」和「同步口令」：
+
+- 默认地址 `https://vv-auth-sync.lsb996.workers.dev`，可改成自己的 Worker；
+- **从云端恢复**：拉取并解密云端备份，按密钥去重合并到本地，提示新增 / 跳过了多少条；
+- **立即备份到云端**：把本地全部验证器加密后上传，覆盖云端备份；
+- **增删验证器后自动备份到云端**：勾选并保存后，添加或删除时自动上传一次。
+
+加密方式与旧版一致，两边可互读：
+
+- `GET/POST {base}/sync`，请求头 `X-Sync-Token: <口令>`，Body 为 Base64 字符串；
+- 密钥 = `SHA-256(口令)`，`AES/CBC/PKCS5Padding`，16 字节随机 IV 拼在密文前再 Base64；
+- 数据为 `[{"issuer":"…","name":"…","secret":"…"}]` 形状的 JSON（另带 digits / period / algorithm，旧版忽略多余字段也能读）。
+
+**口令不写在代码里**，只保存在本机 SharedPreferences（`vv_authenticator_cfsync`）里，由用户在弹窗输入。
+
+### 本地备份（不依赖云端）
+
+顶部栏 **备份** 按钮，弹窗里可选：
+
+- **查看明文密钥**：逐条 `otpauth://totp/...` 链接 + 格式化 JSON，可一键复制链接或 JSON；
+- **导出到文件（JSON）**：走系统「保存到文件」，生成 `authenticator-backup-日期.json`；
+- **分享备份**：把 JSON 通过系统分享发给别的应用 / 自己；
+- **复制全部 otpauth 链接**：一行一条，便于导入别的验证器 App；
+- **从文件导入**：支持本 App 的 JSON、云端简版 JSON 数组、以及 otpauth 链接文本，按密钥去重合并。
+
+> 备份文件和明文密钥里都是可直接生成验证码的密钥，注意别发给别人。
+
+### 换手机
+
+新手机装好后打开 **云同步**，填同样的地址和口令，点 **从云端恢复** 即可。
 
 ## 编译
 
