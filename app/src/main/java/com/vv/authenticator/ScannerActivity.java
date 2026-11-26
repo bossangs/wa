@@ -3,7 +3,9 @@ package com.vv.authenticator;
 import android.Manifest;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.net.Uri;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.util.Size;
 import android.view.View;
 import android.widget.Toast;
@@ -47,6 +49,7 @@ public class ScannerActivity extends AppCompatActivity {
     private long lastAttempt = 0L;
     private String lastRejected = "";
     private long lastRejectedAt = 0L;
+    private boolean askedOnce = false;
 
     public static Entry fromResult(Intent data) {
         if (data == null) {
@@ -103,6 +106,19 @@ public class ScannerActivity extends AppCompatActivity {
             startCamera();
             return;
         }
+        boolean permanentlyDenied = askedOnce
+                && !ActivityCompat.shouldShowRequestPermissionRationale(this, Manifest.permission.CAMERA);
+        if (permanentlyDenied) {
+            Toast.makeText(this, "请在系统设置里允许相机权限", Toast.LENGTH_LONG).show();
+            try {
+                Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        Uri.parse("package:" + getPackageName()));
+                startActivity(intent);
+            } catch (Exception ignored) {
+            }
+            return;
+        }
+        askedOnce = true;
         ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.CAMERA}, REQ_CAMERA);
     }
 
