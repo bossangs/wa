@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="brand">#4F6DF5</color>
+    <color name="bg">#F5F6FA</color>
+    <color name="card">#FFFFFF</color>
+    <color name="stroke">#E4E7F0</color>
+    <color name="text_primary">#12141A</color>
+    <color name="text_secondary">#6B7280</color>
+    <color name="accent_red">#E5484D</color>
+    <color name="progress_track">#E3E7F3</color>
+    <color name="code_bg">#EEF1FB</color>
+</resources>
