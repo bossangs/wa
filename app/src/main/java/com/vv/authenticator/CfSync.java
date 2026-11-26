@@ -239,6 +239,8 @@ public final class CfSync {
             return conn;
         } catch (IOException e) {
             throw new SyncException("同步地址不正确（" + url + "）");
+        } catch (RuntimeException e) {
+            throw new SyncException("同步口令或地址里有不支持的字符，请改用字母、数字或常见符号");
         }
     }
 
